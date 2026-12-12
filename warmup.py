@@ -1,0 +1,30 @@
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, classification_report
+import numpy
+
+scaler = StandardScaler()
+model = LogisticRegression()
+cancer = load_breast_cancer()
+
+X = cancer.data
+y = cancer.target
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size = 0.2, random_state = 90, stratify=y)
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+model.fit(X_train_scaled, y_train)
+testing = model.score(X_test_scaled, y_test)
+predictions = model.predict(X_test_scaled)
+x = model.predict_proba(X_test_scaled)
+
+for i in range(len(predictions)):
+    if (y_test[i] != predictions[i]):
+        if y_test[i] == 0:
+            print("Critical Error: Malignant")
+            print(f"Model Confidence: {x[i][1]:.2f}")
+        else:
+            print("Oversight: Benign")
+            print(f"Model Confidence: {x[i][0]:.2f}")
