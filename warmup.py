@@ -23,8 +23,9 @@ x = model.predict_proba(X_test_scaled)
 for i in range(len(predictions)):
     if (y_test[i] != predictions[i]):
         if y_test[i] == 0:
-            print("Critical Error: Malignant")
+            print(f"Critical Error on prediction {i}: Malignant")
             print(f"Model Confidence: {x[i][1]:.2f}")
         else:
-            print("Oversight: Benign")
+            print(f"Oversight on prediction {i}: Benign")
             print(f"Model Confidence: {x[i][0]:.2f}")
+print(confusion_matrix(y_test, predictions, labels = [0, 1]))
