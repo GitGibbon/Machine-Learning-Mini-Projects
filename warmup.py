@@ -2,6 +2,7 @@ from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import confusion_matrix, classification_report
 import numpy
 
@@ -29,3 +30,12 @@ for i in range(len(predictions)):
             print(f"Oversight on prediction {i}: Benign")
             print(f"Model Confidence: {x[i][0]:.2f}")
 print(confusion_matrix(y_test, predictions, labels = [0, 1]))
+print(classification_report(y_test, predictions, target_names=cancer.target_names))
+
+tree = DecisionTreeClassifier(random_state=0)
+tree.fit(X_train_scaled, y_train)
+print(tree.score(X_test_scaled, y_test))
+predictions_unseen = tree.predict(X_test_scaled)
+predictions_seen = tree.predict(X_train_scaled)
+print(classification_report(y_train, predictions_seen, target_names=cancer.target_names))
+print(classification_report(y_test, predictions_unseen, target_names=cancer.target_names))
