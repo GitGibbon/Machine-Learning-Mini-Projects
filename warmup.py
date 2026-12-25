@@ -37,5 +37,6 @@ tree.fit(X_train_scaled, y_train)
 print(tree.score(X_test_scaled, y_test))
 predictions_unseen = tree.predict(X_test_scaled)
 predictions_seen = tree.predict(X_train_scaled)
+##This is an example of overfitting and how certain model choices can create false narratives.
 print(classification_report(y_train, predictions_seen, target_names=cancer.target_names))
 print(classification_report(y_test, predictions_unseen, target_names=cancer.target_names))
