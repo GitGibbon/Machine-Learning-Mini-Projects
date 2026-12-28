@@ -13,15 +13,13 @@ y = torch.cat([y1, y2], dim=0)
 mean = data.mean(dim=0)
 std = data.std(dim=0)
 data_n = ((data - mean)/std)
-data_n = data_n.to(float)
 
-w = torch.tensor([0,0], dtype = float, requires_grad=True)
-y_int = torch.tensor([0], dtype = float, requires_grad=True)
+layer = torch.nn.Linear(2, 1)
 
 for i in range(1000):
     # the @ performs matrix multiplacation
     # the score also represents the models raw "evidence" that this is group B
-    score = data_n @ w + y_int
+    score = layer(data_n).squeeze(dim=1)
     # the sigmoid is that score that we use exponents to squash into a percent it is B
     sigmoid = torch.sigmoid(score)
     final = ((sigmoid) ** y) * ((1 - sigmoid) ** (1 - y))
@@ -29,10 +27,11 @@ for i in range(1000):
     loss = -torch.log(final).mean()
     loss.backward()
     with torch.no_grad():
-        w -= w.grad * lr
-        y_int -= y_int.grad * lr
-        w.grad.zero_()
-        y_int.grad.zero_()
+        layer.weight -= layer.weight.grad * lr
+        layer.bias -= layer.bias.grad * lr
+        layer.weight.grad.zero_()
+        layer.bias.grad.zero_()
+
 
 while True:
     x_guess = float(input("What x coordinate would you like to search? "))
@@ -40,9 +39,10 @@ while True:
     guess = torch.tensor([x_guess,y_guess], dtype = float)
     with torch.no_grad():
         guess_norm = (guess - mean) / std
+        guess_norm = guess_norm.to(torch.float32)
         # When we print guess_score, we get a value for grad_fn because we made
         # guess score with w and y_int, so it assumes we want a record of the gradients for later
-        guess_score = guess_norm @ w + y_int
+        guess_score = layer(guess_norm)
         # each grad_fn links to the grad_fn of it's inputs to calculate the gradient
         p = torch.sigmoid(guess_score)
     if p > 0.5:
