@@ -16,22 +16,15 @@ data_n = ((data - mean)/std)
 
 layer = torch.nn.Linear(2, 1)
 
+loss_fn = torch.nn.BCEWithLogitsLoss()
+optimizer = torch.optim.SGD(layer.parameters(), lr=lr)
 for i in range(1000):
-    # the @ performs matrix multiplacation
     # the score also represents the models raw "evidence" that this is group B
+    optimizer.zero_grad()  
     score = layer(data_n).squeeze(dim=1)
-    # the sigmoid is that score that we use exponents to squash into a percent it is B
-    sigmoid = torch.sigmoid(score)
-    final = ((sigmoid) ** y) * ((1 - sigmoid) ** (1 - y))
-    # we use log to heavily punish wrong answers that are "confident"
-    loss = -torch.log(final).mean()
+    loss = loss_fn(score, y)
     loss.backward()
-    with torch.no_grad():
-        layer.weight -= layer.weight.grad * lr
-        layer.bias -= layer.bias.grad * lr
-        layer.weight.grad.zero_()
-        layer.bias.grad.zero_()
-
+    optimizer.step()
 
 while True:
     x_guess = float(input("What x coordinate would you like to search? "))
